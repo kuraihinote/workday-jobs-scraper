@@ -1,0 +1,121 @@
+{
+  "name": "Workday jobs to Google Sheets daily",
+  "nodes": [
+    {
+      "parameters": {
+        "height": 340,
+        "width": 700,
+        "color": 5,
+        "content": "## Workday jobs to Google Sheets daily\n\nGets new jobs from any company Workday careers site (myworkdayjobs.com) with the [workday-jobs-scraper](https://apify.com/viable_crewel/workday-jobs-scraper) Actor on Apify and appends them to a Google Sheet.\n\n### Setup (about 5 minutes)\n1. Install the Apify node if needed (cloud: search **Apify** in the nodes panel; self-hosted: Settings > Community Nodes > `@apify/n8n-nodes-apify`).\n2. In **Run Apify Actor and get results**, add an *Apify API* credential (free account at apify.com; the token is under Settings > API & Integrations).\n3. Edit **Input JSON** for your own targets. All fields are listed on the Actor page.\n4. Paste your Google Sheet URL into **Append rows to Google Sheets** and connect your Google account.\n\nThe Actor is paid per result (see the Actor page for the price); new Apify accounts get free monthly credit."
+      },
+      "id": "d3976fcb-868b-5bcd-91f9-00f7e9f54d56",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "9e840c0d-a379-5392-b9ab-3382024cb100",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "apifyApi",
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorId": "viable_crewel~workday-jobs-scraper",
+        "actorInputMode": "json",
+        "customBody": "{\n  \"startUrls\": [\n    {\n      \"url\": \"https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite\"\n    }\n  ],\n  \"postedWithinDays\": 7,\n  \"maxJobsPerCompany\": 200,\n  \"onlyNewJobs\": true\n}"
+      },
+      "id": "a7f52dfd-e338-5037-a02b-2cf548d1b1e7",
+      "name": "Run Apify Actor and get results",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "18dffc41-2c2a-59e5-aea0-a9b4963be3cd",
+      "name": "Append rows to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        540,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run Apify Actor and get results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify Actor and get results": {
+      "main": [
+        [
+          {
+            "node": "Append rows to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
