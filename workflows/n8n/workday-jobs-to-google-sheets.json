@@ -42,7 +42,11 @@
         "authentication": "apifyApi",
         "resource": "Actors",
         "operation": "Run actor and get dataset",
-        "actorId": "viable_crewel~workday-jobs-scraper",
+        "actorId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qEnKrg2DaKb2Rg1dz"
+        },
         "actorInputMode": "json",
         "customBody": "{\n  \"startUrls\": [\n    {\n      \"url\": \"https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite\"\n    }\n  ],\n  \"postedWithinDays\": 7,\n  \"maxJobsPerCompany\": 200,\n  \"onlyNewJobs\": true\n}"
       },
